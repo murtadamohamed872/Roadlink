@@ -1,140 +1,74 @@
 
+
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-export default function LocationMap({
-  onSelect,
-}: {
-  onSelect: (location: { lat: number; lng: number }) => void;
-}) {
-  const mapElement = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const markerRef = useRef<any>(null);
-  const callbackRef = useRef(onSelect);
-  const [coordinates, setCoordinates] = useState("");
+export default function LocationMap() {
+  const [position, setPosition] = useState({
+    lat: 41.8781,
+    lon: -87.6298,
+  });
 
-  callbackRef.current = onSelect;
+  const [status, setStatus] = useState("");
 
-  useEffect(() => {
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-    css.id = "leaflet-css";
-    if (!document.getElementById("leaflet-css")) {
-      document.head.appendChild(css);
-    }
-
-    const initialize = () => {
-      const L = (window as any).L;
-      if (!L || !mapElement.current || mapRef.current) return;
-
-      const map = L.map(mapElement.current).setView([39, -96], 4);
-      mapRef.current = map;
-
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
-      }).addTo(map);
-
-      const placeMarker = (latlng: any) => {
-        if (markerRef.current) {
-          markerRef.current.setLatLng(latlng);
-        } else {
-          markerRef.current = L.marker(latlng, {
-            draggable: true,
-          }).addTo(map);
-
-          markerRef.current.on("dragend", () => {
-            const p = markerRef.current.getLatLng();
-            update(p.lat, p.lng);
-          });
-        }
-
-        update(latlng.lat, latlng.lng);
-      };
-
-      const update = (lat: number, lng: number) => {
-        setCoordinates(`${lat.toFixed(5)}, ${lng.toFixed(5)}`);
-        callbackRef.current({ lat, lng });
-      };
-
-      map.on("click", (e: any) => placeMarker(e.latlng));
-
-      (map as any).placeMarker = placeMarker;
-    };
-
-    if ((window as any).L) {
-      initialize();
-    } else {
-      let script = document.getElementById("leaflet-js") as HTMLScriptElement;
-
-      if (!script) {
-        script = document.createElement("script");
-        script.id = "leaflet-js";
-        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-        script.onload = initialize;
-        document.body.appendChild(script);
-      } else {
-        script.addEventListener("load", initialize);
-      }
-    }
-
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        markerRef.current = null;
-      }
-    };
-  }, []);
-
-  function locateMe() {
+  function findLocation() {
     if (!navigator.geolocation) {
-      alert("Location is not supported by this browser.");
+      setStatus("Location is not supported by this browser.");
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const map = mapRef.current;
+    setStatus("Finding your location...");
 
-        if (map) {
-          map.setView([lat, lng], 16);
-          map.placeMarker({ lat, lng });
-        }
+    navigator.geolocation.getCurrentPosition(
+      (result) => {
+        setPosition({
+          lat: result.coords.latitude,
+          lon: result.coords.longitude,
+        });
+        setStatus("Your location was found.");
       },
-      () => alert("Please allow location access and try again."),
+      () => {
+        setStatus("Please allow location access in Safari.");
+      },
       { enableHighAccuracy: true, timeout: 15000 }
     );
   }
 
-  return (
-    <div className="space-y-3">
-      <button
-        type="button"
-        onClick={locateMe}
-        className="w-full rounded-lg bg-yellow-400 p-3 font-bold text-black"
-      >
-        📍 Use My Current Location
-      </button>
+  const delta = 0.025;
+  const bbox = [
+    position.lon - delta,
+    position.lat - delta,
+    position.lon + delta,
+    position.lat + delta,
+  ].join(",");
 
-      <div
-        ref={mapElement}
-        style={{
-          height: "350px",
-          width: "100%",
-          borderRadius: "14px",
-          zIndex: 1,
-        }}
+  const mapUrl =
+    `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${position.lat},${position.lon}`;
+
+  return (
+    <div className="mx-auto my-12 max-w-5xl rounded-2xl border border-yellow-500/40 bg-slate-900 p-5">
+      <h2 className="mb-4 text-2xl font-bold text-yellow-400">
+        ROADLINK LIVE LOCATION
+      </h2>
+
+      <iframe
+        title="ROADLINK Location Map"
+        src={mapUrl}
+        className="h-80 w-full rounded-xl border-0"
+        loading="lazy"
+        allowFullScreen
       />
 
-      <p className="text-sm text-slate-300">
-        {coordinates
-          ? `Selected location: ${coordinates}`
-          : "Tap the map or use your current location to select a position."}
+      <button
+        onClick={findLocation}
+        className="mt-5 w-full rounded-xl bg-yellow-400 p-4 font-bold text-black"
+      >
+        Find My Current Location
+      </button>
+
+      <p className="mt-3 text-center text-sm text-slate-300">
+        {status || "Map ready. Find your current location."}
       </p>
     </div>
   );
