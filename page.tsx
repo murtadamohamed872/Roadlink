@@ -5,8 +5,7 @@
 
 import { useState, type FormEvent } from "react";
 import LocationMap from "./LocationMap";
-
-type Language = "en" | "ar" | "ru";
+type Language = "en" | "ar" | "ru" | "es";
 
 export default function Home() {
   const [language, setLanguage] = useState<Language>("en");
