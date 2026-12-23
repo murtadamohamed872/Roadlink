@@ -1,11 +1,40 @@
-import type { Metadata } from "next";
+
+
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import RegisterSW from "./register-sw";
 
 export const metadata: Metadata = {
-  title: "ROADLINK | Help is closer than you think",
-  description: "A multilingual roadside assistance connection platform."
+  title: "ROADLINK | Your Road. Your Support.",
+  description: "A multilingual roadside assistance connection platform.",
+  applicationName: "ROADLINK",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "ROADLINK",
+  },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
+  },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        <RegisterSW />
+        {children}
+      </body>
+    </html>
+  );
 }
