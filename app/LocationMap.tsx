@@ -1,80 +1,143 @@
 
+
 "use client";
 
 import { useState } from "react";
 
-export default function LocationMap() {
-  const [position, setPosition] = useState({
-    lat: 41.8781,
-    lon: -87.6298,
-  });
+type Position = {
+  lat: number;
+  lon: number;
+};
 
-  const [status, setStatus] = useState("");
+export default function LocationMap() {
+  const [position, setPosition] = useState<Position | null>(null);
+  const [status, setStatus] = useState(
+    "Map ready. Tap Find My Current Location."
+  );
+  const [loading, setLoading] = useState(false);
+
+  const defaultLat = 41.8781;
+  const defaultLon = -87.6298;
+
+  const lat = position?.lat ?? defaultLat;
+  const lon = position?.lon ?? defaultLon;
+  const delta = position ? 0.025 : 0.08;
+
+  const bbox = [
+    lon - delta,
+    lat - delta,
+    lon + delta,
+    lat + delta,
+  ].join(",");
+
+  const mapUrl =
+    `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}` +
+    `&layer=mapnik` +
+    (position ? `&marker=${lat},${lon}` : "");
 
   function findLocation() {
-    if (!navigator.geolocation) {
-      setStatus("Location is not supported by this browser.");
+    if (!window.isSecureContext) {
+      setStatus("Please open ROADLINK using its secure HTTPS link.");
       return;
     }
 
-    setStatus("Finding your location...");
+    if (!navigator.geolocation) {
+      setStatus("Your browser does not support location services.");
+      return;
+    }
+
+    setLoading(true);
+    setStatus("Finding your current location...");
 
     navigator.geolocation.getCurrentPosition(
       (result) => {
-        setPosition({
+        const newPosition = {
           lat: result.coords.latitude,
           lon: result.coords.longitude,
-        });
-        setStatus("Your location was found.");
+        };
+
+        setPosition(newPosition);
+        setLoading(false);
+        setStatus("Your current location is now displayed on the map.");
       },
-      () => {
-        setStatus("Please allow location access in Safari.");
+      (error) => {
+        setLoading(false);
+
+        if (error.code === 1) {
+          setStatus(
+            "Location permission denied. Allow location access in iPhone Settings."
+          );
+        } else if (error.code === 2) {
+          setStatus("Your location is currently unavailable. Try again.");
+        } else if (error.code === 3) {
+          setStatus("Location request timed out. Please try again.");
+        } else {
+          setStatus("Unable to find your location. Please try again.");
+        }
       },
       {
         enableHighAccuracy: true,
-        timeout: 15000,
+        timeout: 20000,
+        maximumAge: 0,
       }
     );
   }
 
-  const delta = 0.025;
-
-  const bbox = [
-    position.lon - delta,
-    position.lat - delta,
-    position.lon + delta,
-    position.lat + delta,
-  ].join(",");
-
-  const mapUrl =
-    `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${position.lat},${position.lon}`;
-
   return (
-    <div className="mx-auto my-12 max-w-5xl rounded-2xl border border-yellow-500/40 bg-slate-900 p-5">
-
-      <h2 className="mb-4 text-2xl font-bold text-yellow-400">
-        ROADLINK LIVE LOCATION
-      </h2>
-
-      <iframe
-        title="ROADLINK Location Map"
-        src={mapUrl}
-        className="h-80 w-full rounded-xl border-0"
-        loading="lazy"
-        allowFullScreen
-      />
+    <section
+      style={{
+        width: "100%",
+        maxWidth: "100%",
+        padding: "12px",
+        boxSizing: "border-box",
+      }}
+    >
+      <h2>ROADLINK LIVE LOCATION</h2>
 
       <button
         onClick={findLocation}
-        className="mt-5 w-full rounded-xl bg-yellow-400 p-4 font-bold text-black"
+        disabled={loading}
+        style={{
+          padding: "14px 22px",
+          background: "#111111",
+          color: "#ffffff",
+          border: "1px solid #d4af37",
+          borderRadius: "8px",
+          fontSize: "16px",
+          fontWeight: "bold",
+          cursor: loading ? "wait" : "pointer",
+          marginBottom: "12px",
+        }}
       >
-        Find My Current Location
+        {loading ? "Finding Location..." : "Find My Current Location"}
       </button>
 
-      <p className="mt-3 text-center text-sm text-slate-300">
-        {status || "Map ready. Find your current location."}
+      <p role="status" aria-live="polite">
+        {status}
       </p>
 
-    </div>
+      {position && (
+        <p>
+          Latitude: {position.lat.toFixed(6)}
+          <br />
+          Longitude: {position.lon.toFixed(6)}
+        </p>
+      )}
+
+      <iframe
+        key={mapUrl}
+        title="ROADLINK Live Location Map"
+        src={mapUrl}
+        width="100%"
+        height="400"
+        style={{
+          border: "1px solid #cccccc",
+          borderRadius: "12px",
+          display: "block",
+        }}
+        loading="lazy"
+        allow="geolocation"
+      />
+    </section>
   );
 }
