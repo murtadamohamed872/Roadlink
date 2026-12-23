@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState } from "react";
@@ -31,11 +30,15 @@ export default function LocationMap() {
       () => {
         setStatus("Please allow location access in Safari.");
       },
-      { enableHighAccuracy: true, timeout: 15000 }
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+      }
     );
   }
 
   const delta = 0.025;
+
   const bbox = [
     position.lon - delta,
     position.lat - delta,
@@ -48,6 +51,7 @@ export default function LocationMap() {
 
   return (
     <div className="mx-auto my-12 max-w-5xl rounded-2xl border border-yellow-500/40 bg-slate-900 p-5">
+
       <h2 className="mb-4 text-2xl font-bold text-yellow-400">
         ROADLINK LIVE LOCATION
       </h2>
@@ -70,6 +74,7 @@ export default function LocationMap() {
       <p className="mt-3 text-center text-sm text-slate-300">
         {status || "Map ready. Find your current location."}
       </p>
+
     </div>
   );
 }
