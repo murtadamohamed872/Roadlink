@@ -1,5 +1,4 @@
 
-
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "./register-sw";
@@ -15,8 +14,8 @@ export const metadata: Metadata = {
     title: "ROADLINK",
   },
   icons: {
-    icon: "/icon-192.png",
-    apple: "/icon-192.png",
+    icon: "/public/roadlink-logo.png",
+    apple: "/public/roadlink-logo.png",
   },
 };
 
