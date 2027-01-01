@@ -14,8 +14,10 @@ export const metadata: Metadata = {
     title: "ROADLINK",
   },
   icons: {
-    icon: "/public/roadlink-logo.png",
-    apple: "/public/roadlink-logo.png",
+  icons: {
+  icon: "/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+  apple: "/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+
   },
 };
 
