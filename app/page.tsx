@@ -1,435 +1,262 @@
 
+
 "use client";
 
-import { useState, type FormEvent } from "react";
-import LocationMap from "./LocationMap";
+import { useState } from "react";
 
-type Language = "en" | "ar" | "ru" | "es";
-
-const translations = {
-  en: {
-    title: "ROADLINK",
-    subtitle: "When the road gets tough, you're not alone.",
-    description: "Connecting drivers with roadside assistance, service providers and food.",
-    help: "Request Help",
-    drivers: "Drivers",
-    providers: "Service Providers",
-    food: "ROADLINK FOOD",
-    how: "How It Works",
-    contact: "Contact",
-    tagline: "YOUR ROAD. YOUR SUPPORT.",
-    driverText: "Find roadside assistance, food, fuel and support.",
-    providerText: "Join ROADLINK and connect with drivers who need your services.",
-    foodText: "Restaurants, meals, coffee and drinks delivered to drivers.",
-    join: "Join ROADLINK",
-    order: "Order Food",
-    request: "Request Driver Assistance",
-    formName: "Full Name",
-    phone: "Phone Number",
-    location: "Current Location",
-    details: "Describe what you need",
-    submit: "Submit Request",
-    steps: ["Request", "Connect", "Get Help"],
-    stepDetails: [
-      "Tell us what you need.",
-      "Connect with a service provider.",
-      "Receive the service you need."
-    ],
-    thanks: "Your request has been recorded. Online service connection is coming soon.",
-    support: "Contact Support",
-    footer: "Your Road. Your Support.",
-    types: [
-      "Roadside Help",
-      "Towing",
-      "Fuel Delivery",
-      "Tire Service",
-      "Food Delivery",
-      "Service Provider Registration"
-    ]
+const services = [
+  {
+    name: "Roadside Help",
+    icon: "🚗",
+    description: "Get help when your vehicle breaks down.",
+    image: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=900",
   },
-  ar: {
-    title: "رودلينك",
-    subtitle: "عندما يصبح الطريق صعباً، نحن معك.",
-    description: "منصة تربط السائقين بخدمات الطريق ومقدمي الخدمات والطعام.",
-    help: "اطلب المساعدة",
-    drivers: "السائقون",
-    providers: "مقدمو الخدمات",
-    food: "رودلينك للطعام",
-    how: "كيف نعمل",
-    contact: "اتصل بنا",
-    tagline: "طريقك. نحن معك.",
-    driverText: "اعثر على المساعدة والطعام والوقود وخدمات الطريق.",
-    providerText: "انضم إلى رودلينك وتواصل مع السائقين الذين يحتاجون إلى خدماتك.",
-    foodText: "مطاعم ووجبات وقهوة ومشروبات تصل إلى السائقين.",
-    join: "انضم إلى رودلينك",
-    order: "اطلب الطعام",
-    request: "اطلب مساعدة السائق",
-    formName: "الاسم الكامل",
-    phone: "رقم الهاتف",
-    location: "موقعك الحالي",
-    details: "اشرح ما تحتاج إليه",
-    submit: "إرسال الطلب",
-    steps: ["اطلب", "تواصل", "احصل على المساعدة"],
-    stepDetails: [
-      "أخبرنا بما تحتاج إليه.",
-      "تواصل مع مقدم الخدمة.",
-      "احصل على الخدمة التي تحتاجها."
-    ],
-    thanks: "تم تسجيل طلبك. ربط الخدمات المباشر قيد التطوير.",
-    support: "تواصل مع الدعم",
-    footer: "طريقك. نحن معك.",
-    types: [
-      "مساعدة على الطريق",
-      "سحب المركبات",
-      "توصيل الوقود",
-      "خدمة الإطارات",
-      "توصيل الطعام",
-      "تسجيل مقدم خدمة"
-    ]
+  {
+    name: "Towing",
+    icon: "🚛",
+    description: "Find reliable towing services nearby.",
+    image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=900",
   },
-  ru: {
-    title: "ROADLINK",
-    subtitle: "Даже в трудной дороге вы не одни.",
-    description: "Платформа объединяет водителей, дорожные службы и доставку еды.",
-    help: "Запросить помощь",
-    drivers: "Водители",
-    providers: "Поставщики услуг",
-    food: "ROADLINK FOOD",
-    how: "Как это работает",
-    contact: "Контакты",
-    tagline: "ВАША ДОРОГА. НАША ПОДДЕРЖКА.",
-    driverText: "Помощь на дороге, еда, топливо и другие услуги.",
-    providerText: "Присоединяйтесь к ROADLINK и находите водителей, которым нужны ваши услуги.",
-    foodText: "Рестораны, еда, кофе и напитки с доставкой водителям.",
-    join: "Присоединиться",
-    order: "Заказать еду",
-    request: "Запросить помощь водителю",
-    formName: "Полное имя",
-    phone: "Номер телефона",
-    location: "Текущее местоположение",
-    details: "Опишите, что вам нужно",
-    submit: "Отправить запрос",
-    steps: ["Запрос", "Связь", "Помощь"],
-    stepDetails: [
-      "Сообщите, что вам нужно.",
-      "Свяжитесь с поставщиком услуг.",
-      "Получите необходимую помощь."
-    ],
-    thanks: "Ваш запрос записан. Подключение онлайн-сервисов скоро появится.",
-    support: "Связаться с поддержкой",
-    footer: "Ваша дорога. Наша поддержка.",
-    types: [
-      "Помощь на дороге",
-      "Эвакуатор",
-      "Доставка топлива",
-      "Шиномонтаж",
-      "Доставка еды",
-      "Регистрация поставщика услуг"
-    ]
+  {
+    name: "Fuel Delivery",
+    icon: "⛽",
+    description: "Get fuel delivered wherever you are.",
+    image: "https://images.unsplash.com/photo-1545262810-77515befe149?w=900",
   },
-  es: {
-    title: "ROADLINK",
-    subtitle: "Cuando el camino se pone difícil, no estás solo.",
-    description: "Conectamos conductores con asistencia en carretera, proveedores de servicios y comida.",
-    help: "Solicitar ayuda",
-    drivers: "Conductores",
-    providers: "Proveedores de servicios",
-    food: "ROADLINK FOOD",
-    how: "Cómo funciona",
-    contact: "Contacto",
-    tagline: "TU CAMINO. TU APOYO.",
-    driverText: "Encuentra asistencia en carretera, comida, combustible y apoyo.",
-    providerText: "Únete a ROADLINK y conecta con conductores que necesitan tus servicios.",
-    foodText: "Restaurantes, comidas, café y bebidas entregados a los conductores.",
-    join: "Únete a ROADLINK",
-    order: "Pedir comida",
-    request: "Solicitar asistencia",
-    formName: "Nombre completo",
-    phone: "Número de teléfono",
-    location: "Ubicación actual",
-    details: "Describe lo que necesitas",
-    submit: "Enviar solicitud",
-    steps: ["Solicitar", "Conectar", "Recibir ayuda"],
-    stepDetails: [
-      "Cuéntanos qué necesitas.",
-      "Conéctate con un proveedor de servicios.",
-      "Recibe el servicio que necesitas."
-    ],
-    thanks: "Tu solicitud ha sido registrada. La conexión de servicios en línea estará disponible próximamente.",
-    support: "Contactar soporte",
-    footer: "Tu camino. Tu apoyo.",
-    types: [
-      "Asistencia en carretera",
-      "Remolque",
-      "Entrega de combustible",
-      "Servicio de neumáticos",
-      "Entrega de comida",
-      "Registro de proveedor"
-    ]
+  {
+    name: "Tire Service",
+    icon: "🛞",
+    description: "Flat tire help and tire replacement.",
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900",
+  },
+  {
+    name: "ROADLINK FOOD",
+    icon: "🍔",
+    description: "Order meals, coffee and drinks on the road.",
+    image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900",
+  },
+  {
+    name: "Hotels & Rest",
+    icon: "🏨",
+    description: "Find hotels and places to rest.",
+    image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900",
+  },
+  {
+    name: "ROADLINK RIDE",
+    icon: "🚕",
+    description: "Connect with convenient ride services.",
+    image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=900",
+  },
+  {
+    name: "Service Providers",
+    icon: "🔧",
+    description: "Join ROADLINK as a service provider.",
+    image: "https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=900",
+  },
+];
+
+function LocationMap() {
+  const [position, setPosition] = useState({
+    lat: 41.8781,
+    lon: -87.6298,
+  });
+
+  const [status, setStatus] = useState("");
+
+  function findLocation() {
+    if (!navigator.geolocation) {
+      setStatus("Location is not supported by this browser.");
+      return;
+    }
+
+    setStatus("Finding your location...");
+
+    navigator.geolocation.getCurrentPosition(
+      (result) => {
+        setPosition({
+          lat: result.coords.latitude,
+          lon: result.coords.longitude,
+        });
+        setStatus("Your location was found.");
+      },
+      () => {
+        setStatus("Please allow location access in Safari.");
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
   }
-};
 
-export default function Home() {
-  const [language, setLanguage] = useState<Language>("en");
-  const [active, setActive] = useState("home");
-  const [showForm, setShowForm] = useState(false);
-  const [message, setMessage] = useState("");
-  const [requestIndex, setRequestIndex] = useState(0);
+  const delta = 0.025;
 
-  const t = translations[language];
-  const isAr = language === "ar";
+  const bbox = [
+    position.lon - delta,
+    position.lat - delta,
+    position.lon + delta,
+    position.lat + delta,
+  ].join(",");
 
-  function navigate(page: string) {
-    setActive(page);
-    setShowForm(false);
-    setMessage("");
-  }
-
-  function openRequest(index: number) {
-    setRequestIndex(index);
-    setMessage("");
-    setShowForm(true);
-  }
-
-  function submitRequest(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setMessage(t.thanks);
-  }
+  const mapUrl =
+    `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${position.lat},${position.lon}`;
 
   return (
-    <main
-      dir={isAr ? "rtl" : "ltr"}
-      className="min-h-screen bg-slate-950 text-white"
-    >
-      <header className="border-b border-yellow-500/30 px-5 py-5">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <button
-            onClick={() => navigate("home")}
-            className="text-2xl font-black tracking-widest text-yellow-400"
-          >
+    <section className="mt-12 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="mb-4 text-2xl font-bold text-blue-700">
+        📍 Your Live Location
+      </h2>
+
+      <iframe
+        title="ROADLINK Location Map"
+        src={mapUrl}
+        className="h-80 w-full rounded-2xl border-0"
+        loading="lazy"
+        allowFullScreen
+      />
+
+      <button
+        onClick={findLocation}
+        className="mt-5 w-full rounded-xl bg-blue-600 p-4 font-bold text-white transition hover:bg-blue-700"
+      >
+        Find My Current Location
+      </button>
+
+      <p className="mt-3 text-center text-sm text-slate-500">
+        {status || "Find your location to explore nearby services."}
+      </p>
+    </section>
+  );
+}
+
+export default function Home() {
+  const [selectedService, setSelectedService] = useState("");
+
+  return (
+    <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-800">
+      <header className="mx-auto flex max-w-6xl items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-blue-700">
             ROADLINK
-          </button>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as Language)}
-              className="rounded-lg border border-yellow-500 bg-slate-900 px-3 py-2 text-sm"
-              aria-label="Select language"
-            >
-              <option value="en">🇺🇸 English</option>
-              <option value="ar">🇸🇦 العربية</option>
-              <option value="ru">🇷🇺 Русский</option>
-              <option value="es">🇪🇸 Español</option>
-            </select>
-
-            <button
-              onClick={() => openRequest(0)}
-              className="rounded-lg bg-yellow-400 px-4 py-2 font-bold text-black"
-            >
-              {t.help}
-            </button>
-          </div>
+          </h1>
+          <p className="text-sm text-slate-500">
+            Your Road. Your Support.
+          </p>
         </div>
+
+        <a
+          href="/auth"
+          className="rounded-full bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm"
+        >
+          Login
+        </a>
       </header>
 
-      <nav className="flex flex-wrap justify-center gap-3 border-b border-white/10 p-4">
-        {[
-          ["home", t.title],
-          ["drivers", t.drivers],
-          ["providers", t.providers],
-          ["food", t.food],
-          ["how", t.how],
-          ["contact", t.contact]
-        ].map(([page, label]) => (
-          <button
-            key={page}
-            onClick={() => navigate(page)}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-              active === page
-                ? "bg-yellow-400 text-black"
-                : "bg-slate-800 text-white hover:bg-slate-700"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <section className="mx-auto mt-8 max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 to-sky-500 p-7 text-white shadow-lg md:p-12">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-100">
+          Welcome to ROADLINK
+        </p>
 
-      <section className="mx-auto max-w-6xl px-6 py-16 text-center">
-        {active === "home" && (
-          <>
-            <p className="mb-5 font-bold tracking-widest text-yellow-400">
-              {t.tagline}
+        <h2 className="max-w-2xl text-3xl font-black leading-tight md:text-5xl">
+          Everything You Need. Wherever the Road Takes You.
+        </h2>
+
+        <p className="mt-5 max-w-xl text-base leading-7 text-blue-50 md:text-lg">
+          Roadside assistance, food, fuel, transportation and trusted
+          service providers — all connected in one place.
+        </p>
+
+        <a
+          href="#services"
+          className="mt-7 inline-block rounded-xl bg-white px-7 py-4 font-bold text-blue-700 shadow"
+        >
+          Explore Services
+        </a>
+      </section>
+
+      <section id="services" className="mx-auto mt-12 max-w-6xl">
+        <div className="mb-6">
+          <h2 className="text-3xl font-black text-slate-800">
+            Explore Services
+          </h2>
+          <p className="mt-2 text-slate-500">
+            Your road. Your services. Your choice.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service) => (
+            <button
+              key={service.name}
+              type="button"
+              onClick={() => setSelectedService(service.name)}
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <img
+                src={service.image}
+                alt={service.name}
+                className="h-40 w-full object-cover"
+              />
+
+              <div className="p-5">
+                <div className="mb-3 text-3xl">{service.icon}</div>
+
+                <h3 className="text-xl font-bold text-slate-800">
+                  {service.name}
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  {service.description}
+                </p>
+
+                <span className="mt-4 inline-block font-bold text-blue-600">
+                  Explore →
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {selectedService && (
+          <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+            <h3 className="text-xl font-bold text-blue-800">
+              {selectedService}
+            </h3>
+            <p className="mt-2 text-slate-600">
+              Thank you for choosing ROADLINK. Service request
+              connections are coming soon.
             </p>
-            <h1 className="mb-6 text-4xl font-black leading-tight md:text-6xl">
-              {t.subtitle}
-            </h1>
-            <p className="mx-auto mb-10 max-w-2xl text-lg text-slate-300">
-              {t.description}
-            </p>
             <button
-              onClick={() => openRequest(0)}
-              className="rounded-xl bg-yellow-400 px-10 py-4 text-lg font-black text-black"
+              onClick={() => setSelectedService("")}
+              className="mt-4 rounded-lg bg-blue-600 px-5 py-2 font-bold text-white"
             >
-              {t.help}
+              Close
             </button>
-          </>
-        )}
-
-        {active === "drivers" && (
-          <>
-            <h2 className="mb-5 text-4xl font-bold text-yellow-400">
-              {t.drivers}
-            </h2>
-            <p className="mb-8 text-slate-300">{t.driverText}</p>
-            <button
-              onClick={() => openRequest(0)}
-              className="rounded-xl bg-yellow-400 px-8 py-4 font-bold text-black"
-            >
-              {t.request}
-            </button>
-          </>
-        )}
-
-        {active === "providers" && (
-          <>
-            <h2 className="mb-5 text-4xl font-bold text-yellow-400">
-              {t.providers}
-            </h2>
-            <p className="mb-8 text-slate-300">{t.providerText}</p>
-            <button
-              onClick={() => openRequest(5)}
-              className="rounded-xl bg-yellow-400 px-8 py-4 font-bold text-black"
-            >
-              {t.join}
-            </button>
-          </>
-        )}
-
-        {active === "food" && (
-          <>
-            <h2 className="mb-5 text-4xl font-bold text-yellow-400">
-              {t.food}
-            </h2>
-            <p className="mb-8 text-slate-300">{t.foodText}</p>
-            <button
-              onClick={() => openRequest(4)}
-              className="rounded-xl bg-yellow-400 px-8 py-4 font-bold text-black"
-            >
-              {t.order}
-            </button>
-          </>
-        )}
-
-        {active === "how" && (
-          <>
-            <h2 className="mb-8 text-4xl font-bold text-yellow-400">
-              {t.how}
-            </h2>
-            <div className="grid gap-5 md:grid-cols-3">
-              {t.steps.map((heading, i) => (
-                <div key={i} className="rounded-2xl bg-slate-800 p-7">
-                  <p className="text-3xl font-black text-yellow-400">
-                    0{i + 1}
-                  </p>
-                  <h3 className="my-3 text-xl font-bold">{heading}</h3>
-                  <p className="text-slate-300">{t.stepDetails[i]}</p>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-
-        {active === "contact" && (
-          <>
-            <h2 className="mb-5 text-4xl font-bold text-yellow-400">
-              {t.contact}
-            </h2>
-            <a
-              href="mailto:roadlink.support@gmail.com"
-              className="text-lg text-yellow-400 underline"
-            >
-              {t.support}
-            </a>
-          </>
-        )}
-
-        {showForm && (
-          <div className="mx-auto mt-12 max-w-xl rounded-2xl border border-yellow-500/40 bg-slate-900 p-7 text-left">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-yellow-400">
-                {t.types[requestIndex]}
-              </h2>
-              <button
-                onClick={() => setShowForm(false)}
-                className="text-2xl text-white"
-                aria-label="Close form"
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={submitRequest} className="space-y-4">
-              <input
-                required
-                name="name"
-                placeholder={t.formName}
-                className="w-full rounded-lg bg-slate-800 p-4 text-white"
-              />
-              <input
-                required
-                name="phone"
-                type="tel"
-                placeholder={t.phone}
-                className="w-full rounded-lg bg-slate-800 p-4 text-white"
-              />
-              <input
-                required
-                name="location"
-                placeholder={t.location}
-                className="w-full rounded-lg bg-slate-800 p-4 text-white"
-              />
-              <select
-                value={requestIndex}
-                onChange={(e) => setRequestIndex(Number(e.target.value))}
-                className="w-full rounded-lg bg-slate-800 p-4 text-white"
-              >
-                {t.types.map((type, index) => (
-                  <option key={index} value={index}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-              <textarea
-                name="details"
-                placeholder={t.details}
-                className="w-full rounded-lg bg-slate-800 p-4 text-white"
-                rows={4}
-              />
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-yellow-400 p-4 font-black text-black"
-              >
-                {t.submit}
-              </button>
-            </form>
-
-            {message && (
-              <p className="mt-5 rounded-lg bg-slate-800 p-4 text-green-400">
-                {message}
-              </p>
-            )}
           </div>
         )}
       </section>
 
-      <LocationMap />
+      <div className="mx-auto max-w-6xl">
+        <LocationMap />
+      </div>
 
-      <footer className="border-t border-yellow-500/30 px-5 py-8 text-center text-sm text-slate-400">
-        <p className="font-bold tracking-widest text-yellow-400">ROADLINK</p>
-        <p className="mt-2">{t.footer}</p>
-        <p className="mt-2">© 2026 ROADLINK. All Rights Reserved.</p>
+      <section className="mx-auto mt-12 max-w-6xl rounded-3xl bg-white p-8 text-center shadow-sm">
+        <h2 className="text-3xl font-black text-slate-800">
+          Join the ROADLINK Community
+        </h2>
+
+        <p className="mx-auto mt-3 max-w-xl text-slate-500">
+          Drivers and service providers are welcome. Create your
+          account and become part of the ROADLINK network.
+        </p>
+
+        <a
+          href="/auth"
+          className="mt-6 inline-block rounded-xl bg-blue-600 px-8 py-4 font-bold text-white"
+        >
+          Create Your Account
+        </a>
+      </section>
+
+      <footer className="mt-14 border-t border-slate-200 py-7 text-center text-sm text-slate-500">
+        ROADLINK © 2026 — Your Road. Your Support.
       </footer>
     </main>
   );
