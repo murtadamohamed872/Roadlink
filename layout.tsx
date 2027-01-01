@@ -15,9 +15,10 @@ export const metadata: Metadata = {
   },
   icons: {
   icons: {
-  icon: "/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
-  apple: "/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
-
+icons: {
+  icon: "/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+  apple: "/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+},
   },
 };
 
