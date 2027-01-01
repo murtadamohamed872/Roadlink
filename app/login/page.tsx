@@ -5,15 +5,39 @@ import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 export default function LoginPage() {
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [role, setRole] = useState<"driver" | "provider">("driver");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+
+    if (mode === "signup") {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { role },
+        },
+      });
+
+      setLoading(false);
+
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+
+      setMessage(
+        "Account created! Please check your email to confirm your account."
+      );
+      return;
+    }
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -40,7 +64,7 @@ export default function LoginPage() {
       alignItems: "center",
       padding: "24px"
     }}>
-      <form onSubmit={handleLogin} style={{
+      <form onSubmit={handleSubmit} style={{
         width: "100%",
         maxWidth: "420px",
         padding: "32px",
@@ -52,10 +76,29 @@ export default function LoginPage() {
           ROADLINK
         </h1>
 
-        <h2 style={{ textAlign: "center" }}>Welcome Back</h2>
+        <h2 style={{ textAlign: "center" }}>
+          {mode === "login" ? "Welcome Back" : "Create Account"}
+        </h2>
+
         <p style={{ textAlign: "center", color: "#b8c5d8" }}>
           Your Road. Your Support.
         </p>
+
+        {mode === "signup" && (
+          <>
+            <label>Account Type</label>
+            <select
+              value={role}
+              onChange={(e) =>
+                setRole(e.target.value as "driver" | "provider")
+              }
+              style={fieldStyle}
+            >
+              <option value="driver">Driver</option>
+              <option value="provider">Service Provider</option>
+            </select>
+          </>
+        )}
 
         <label>Email</label>
         <input
@@ -70,16 +113,42 @@ export default function LoginPage() {
         <input
           type="password"
           required
+          minLength={6}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           style={fieldStyle}
         />
 
         <button type="submit" disabled={loading} style={buttonStyle}>
-          {loading ? "Logging in..." : "Login"}
+          {loading
+            ? "Please wait..."
+            : mode === "login"
+            ? "Login"
+            : "Create Account"}
         </button>
 
-        {message && <p style={{ color: "#ff7777" }}>{message}</p>}
+        <p style={{ textAlign: "center", color: "#b8c5d8" }}>
+          {mode === "login"
+            ? "Don't have an account?"
+            : "Already have an account?"}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            setMode(mode === "login" ? "signup" : "login");
+            setMessage("");
+          }}
+          style={switchStyle}
+        >
+          {mode === "login" ? "Sign Up" : "Back to Login"}
+        </button>
+
+        {message && (
+          <p style={{ color: "#7db8ff", textAlign: "center" }}>
+            {message}
+          </p>
+        )}
       </form>
     </main>
   );
@@ -105,5 +174,15 @@ const buttonStyle = {
   border: "none",
   borderRadius: "8px",
   fontWeight: "bold" as const,
+  cursor: "pointer",
+};
+
+const switchStyle = {
+  width: "100%",
+  padding: "12px",
+  background: "transparent",
+  color: "#3994ff",
+  border: "1px solid #2675d8",
+  borderRadius: "8px",
   cursor: "pointer",
 };
