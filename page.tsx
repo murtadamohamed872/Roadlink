@@ -80,7 +80,7 @@ export default function Home() {
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-white">
       <header className="mx-auto max-w-5xl text-center">
         <Image
-          src="/public/roadlink-logo.png"
+        src="/public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png"
           alt="ROADLINK Logo"
           width={700}
           height={400}
