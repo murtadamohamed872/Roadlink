@@ -7,18 +7,15 @@ export const metadata: Metadata = {
   title: "ROADLINK | Your Road. Your Support.",
   description: "Your Road. Your Support. Roadside assistance for everyone.",
   applicationName: "ROADLINK",
-
-  manifest: "/public/manifest.json",
-
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "ROADLINK",
   },
-
   icons: {
-    icon: "/public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
-    apple: "/public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+    icon: "/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+    apple: "/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
   },
 };
 
@@ -40,3 +37,4 @@ export default function RootLayout({
     </html>
   );
 }
+
