@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "ROADLINK | Your Road. Your Support.",
   description: "A multilingual roadside assistance connection platform.",
   applicationName: "ROADLINK",
-  manifest: "/manifest.json",
+  manifest: manifest: "/public/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
