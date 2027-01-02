@@ -32,7 +32,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <div className="flex items-center gap-3">
             <img
-              src="/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png"
+              src="/public/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png"
               alt="ROADLINK Logo"
               className="h-14 w-14 rounded-xl object-contain"
             />
