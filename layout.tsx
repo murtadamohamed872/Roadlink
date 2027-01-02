@@ -1,7 +1,10 @@
 
+
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "./register-sw";
+
+const logo = "/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png";
 
 export const metadata: Metadata = {
   title: "ROADLINK | Your Road. Your Support.",
@@ -14,13 +17,14 @@ export const metadata: Metadata = {
     title: "ROADLINK",
   },
   icons: {
-    icon: "/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
-    apple: "/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
+    icon: logo,
+    apple: logo,
+    shortcut: logo,
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#080f20",
   width: "device-width",
   initialScale: 1,
 };
