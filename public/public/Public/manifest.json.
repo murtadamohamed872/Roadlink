@@ -1,23 +1,29 @@
 
+
 {
+  "id": "/",
   "name": "ROADLINK",
   "short_name": "ROADLINK",
   "description": "Your Road. Your Support.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#050914",
+  "theme_color": "#080f20",
   "orientation": "portrait",
   "icons": [
     {
       "src": "/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/public/Public/17882A21-F627-401F-8C7C-C04FCBBB52ED.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
